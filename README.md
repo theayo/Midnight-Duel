@@ -1,0 +1,76 @@
+# Itransition Internship Task #4
+
+Configurable Rock Paper Scissors. This repository contains the ASP.NET Core API, its xUnit test project, and the React frontend initialized for further development.
+
+## Project structure
+
+```text
+t_4/
+├── backend/
+│   ├── RockPaperScissors.sln
+│   ├── RockPaperScissors.Api/
+│   └── RockPaperScissors.Tests/
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.ts
+├── .gitignore
+└── README.md
+```
+
+## Prerequisites
+
+- .NET 10 SDK (LTS).
+- Node.js 24 LTS and npm (verified with Node.js 24.11.1 and npm 11.6.2).
+
+## Local development
+
+Run the backend and frontend in separate terminals.
+
+### Backend
+
+From the repository root:
+
+```sh
+cd backend
+dotnet restore
+dotnet run --project RockPaperScissors.Api --launch-profile http
+```
+
+- API base URL: <http://localhost:5068>
+- Swagger UI: <http://localhost:5068/swagger/index.html>
+- OpenAPI document: <http://localhost:5068/openapi/v1.json>
+
+### Frontend
+
+From the repository root:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173>. Bootstrap 5 CSS is loaded by the React entry point.
+
+The Vite development server proxies requests beginning with `/api` to `http://localhost:5068`. Development CORS permits the frontend origin `http://localhost:5173`. Both servers use local HTTP, and Swagger UI and OpenAPI are enabled in the ASP.NET Core Development environment.
+
+## Build and test
+
+Run from the repository root:
+
+```sh
+dotnet build backend/RockPaperScissors.sln
+dotnet test backend/RockPaperScissors.sln
+```
+
+The xUnit project references the API project and is ready for future unit tests.
+
+```sh
+cd frontend
+npm ci
+npm run build
+npm run lint
+```
+
+The initial React root renders an empty page, and the OpenAPI document contains no application paths. The project is ready for the game implementation.

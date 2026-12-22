@@ -1,0 +1,27 @@
+# .NET build and test outputs
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+coverage/
+*.user
+*.suo
+
+# Node.js and Vite
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# IDEs and OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
