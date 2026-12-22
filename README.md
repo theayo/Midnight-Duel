@@ -98,4 +98,4 @@ npm run build
 npm run lint
 ```
 
-The initial React root renders an empty page, and the OpenAPI document contains no application paths. The project is ready for the game implementation.
+The frontend renders an interactive gothic-style arena with mock rounds, score candles, move selection, sealed commitments, verification states, rules wheel, and drag-and-drop inventory. Game data flows through the `GameService` interface in `frontend/src/game/types.ts`. The instance in `frontend/src/game/gameService.ts` uses a scripted in-memory implementation and can be replaced with an HTTP implementation for the ASP.NET Core API. The displayed commitments, keys, verification outcomes, and round results are demonstration fixtures. The initial six-round scenario shows a player victory with win, loss, and draw rounds. Starting another match alternates between player and bot victories. Mock verification shows an honest result, with a mismatch on the second round. The inventory supports keyboard and pointer drag-and-drop, adding and removing pairs, and saving a move order to start a new mock match.
