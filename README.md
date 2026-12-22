@@ -14,11 +14,12 @@ t_4/
 │   ├── src/
 │   ├── package.json
 │   └── vite.config.ts
+├── compose.yaml
 ├── .gitignore
 └── README.md
 ```
 
-## Prerequisites
+## Prerequisites for running without Docker
 
 - .NET 10 SDK (LTS).
 - Node.js 24 LTS and npm (verified with Node.js 24.11.1 and npm 11.6.2).
@@ -54,6 +55,30 @@ npm run dev
 Open <http://localhost:5173>. Bootstrap 5 CSS is loaded by the React entry point.
 
 The Vite development server proxies requests beginning with `/api` to `http://localhost:5068`. Development CORS permits the frontend origin `http://localhost:5173`. Both servers use local HTTP, and Swagger UI and OpenAPI are enabled in the ASP.NET Core Development environment.
+
+## Run with Docker
+
+With Docker Engine and Docker Compose running, execute from the repository root:
+
+```sh
+docker compose up --build -d
+```
+
+- Frontend: <http://localhost:5173>
+- API: <http://localhost:5068>
+- Swagger UI: <http://localhost:5068/swagger/index.html>
+- OpenAPI document: <http://localhost:5068/openapi/v1.json>
+
+The API is published into an ASP.NET Core runtime image. The React application is built with Node.js 24 and served by Nginx, which forwards `/api` requests to the backend over the Compose network. Compose enables the ASP.NET Core Development environment for local Swagger/OpenAPI access. Published ports are bound to localhost.
+
+View logs and stop the containers:
+
+```sh
+docker compose logs -f
+docker compose down
+```
+
+Run `docker compose up --build -d` again after source changes to rebuild the images.
 
 ## Build and test
 
