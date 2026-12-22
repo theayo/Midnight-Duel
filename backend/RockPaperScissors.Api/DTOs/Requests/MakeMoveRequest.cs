@@ -1,5 +1,7 @@
+using System.Text.Json.Serialization;
+
 namespace RockPaperScissors.Api.DTOs.Requests;
 
 public record MakeMoveRequest(
-    int MoveIndex
+    [property: JsonRequired] int MoveIndex
 );
