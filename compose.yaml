@@ -7,7 +7,10 @@ services:
       - "127.0.0.1:5068:8080"
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_GAME_SERVICE: ${VITE_GAME_SERVICE:-mock}
     depends_on:
       - backend
     ports:

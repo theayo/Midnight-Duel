@@ -115,4 +115,25 @@ npm run build
 npm run lint
 ```
 
-The frontend renders an interactive gothic-style arena with mock rounds, score candles, move selection, sealed commitments, verification states, rules wheel, and drag-and-drop inventory. Game data flows through the `GameService` interface in `frontend/src/game/types.ts`. The instance in `frontend/src/game/gameService.ts` uses a scripted in-memory implementation and can be replaced with an HTTP implementation for the ASP.NET Core API. The displayed commitments, keys, verification outcomes, and round results are demonstration fixtures. The initial six-round scenario shows a player victory with win, loss, and draw rounds. Starting another match alternates between player and bot victories. Mock verification shows an honest result, with a mismatch on the second round. The inventory supports keyboard and pointer drag-and-drop, adding and removing pairs, and saving a move order to start a new mock match.
+The frontend renders an interactive gothic-style arena with mock rounds, score candles, move selection, sealed commitments, verification states, rules wheel, and drag-and-drop inventory. Game data flows through the `GameService` interface in `frontend/src/game/types.ts`. In mock mode, the commitments, keys, verification outcomes, and round results are demonstration fixtures. The initial six-round scenario shows a player victory with win, loss, and draw rounds. Starting another match alternates between player and bot victories. Mock verification shows an honest result, with a mismatch on the second round. The inventory supports keyboard and pointer drag-and-drop, adding and removing pairs, and saving a move order to start a new mock match.
+
+## Frontend API integration
+
+`VITE_GAME_SERVICE` selects the implementation in `frontend/src/game/gameService.ts`. The default is `mock`. To use the HTTP implementation, set `VITE_GAME_SERVICE=http` before starting Vite or building the frontend. For example, in PowerShell from `frontend/`:
+
+```powershell
+$env:VITE_GAME_SERVICE = 'http'
+npm run dev
+```
+
+For Docker Compose, set the same environment variable before `docker compose up --build -d` from the repository root. For Railway, set `VITE_GAME_SERVICE=http` on the frontend service before redeploying its Dockerfile. The relative `/api/games` URL uses the configured Vite or Nginx API proxy.
+
+The HTTP implementation uses the camel-case JSON DTOs in `frontend/src/game/apiDtos.ts` and calls:
+
+- `POST /api/games` with `{ moves: [...] }` to initialize a match.
+- `POST /api/games/{gameId}/rounds/{roundId}/move` with `{ moveIndex }` to reveal a round.
+- `POST /api/games/{gameId}/rounds` to obtain the following commitment.
+
+The frontend uses zero-based move indices in the configured move order, API-provided scores and round results, and the original commitment received before the reveal. Because the C# result fields are currently strings, the HTTP adapter accepts `Win`, `Loss`, `Draw`, `PlayerWin`, `ComputerWin` and their explicit naming variants. It expects a null `gameResult` during an ongoing match and a player or computer victory when the match finishes. These mappings are centralized in `httpGameService.ts`. The match target remains three wins.
+
+The HTTP mode requires populated JSON responses from the controller. Rules wheel and HMAC verification will become available when their contracts are implemented.

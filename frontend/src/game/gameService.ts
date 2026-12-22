@@ -1,5 +1,7 @@
 import { MockGameService } from './mockGameService'
+import { HttpGameService } from './httpGameService'
 import type { GameService } from './types'
 
-// Replace this instance with an HTTP implementation of GameService when the API is ready.
-export const gameService: GameService = new MockGameService()
+export const isMockGame = import.meta.env.VITE_GAME_SERVICE !== 'http'
+
+export const gameService: GameService = isMockGame ? new MockGameService() : new HttpGameService()

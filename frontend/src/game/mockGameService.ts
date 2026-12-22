@@ -1,12 +1,5 @@
 import type { GameService, GameSnapshot, Move, RoundOutcome, RuleEntry } from './types'
-
-const initialMoves: Move[] = [
-  { id: 'rock', name: 'Rock' },
-  { id: 'paper', name: 'Paper' },
-  { id: 'scissors', name: 'Scissors' },
-  { id: 'lizard', name: 'Lizard' },
-  { id: 'spock', name: 'Spock' },
-]
+import { initialMoves, targetWins } from './defaultGame'
 
 // Fixed scenarios demonstrate every result without calculating game rules or HMACs.
 const outcomes: RoundOutcome[][] = [
@@ -36,7 +29,7 @@ function createGame(moves: Move[], index: number): GameSnapshot {
   return {
     id: `demo-match-${index + 1}`,
     moves: moves.map((move) => ({ ...move })),
-    targetWins: 3,
+    targetWins,
     playerScore: 0,
     botScore: 0,
     roundNumber: 1,

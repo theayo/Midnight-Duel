@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Col, Container, Row, Spinner } from 'react-bootstrap'
+import { Alert, Button, Col, Container, Row, Spinner } from 'react-bootstrap'
 import {
   ArenaHeader,
   Commitment,
@@ -12,6 +12,7 @@ import {
 } from './components/Arena'
 import { InventoryModal } from './components/InventoryModal'
 import { RulesModal } from './components/RulesModal'
+import { isMockGame } from './game/gameService'
 import { useGame } from './game/useGame'
 import './theme.css'
 
@@ -23,6 +24,7 @@ function App() {
     verification,
     pending,
     error,
+    retryLoad,
     clearError,
     selectMove,
     startGame,
@@ -47,10 +49,16 @@ function App() {
           onInventory={() => setModal('inventory')}
           onNewGame={newGame}
           disabled={!game || busy}
+          rulesAvailable={isMockGame}
         />
         {error && (
-          <Alert variant="danger" dismissible onClose={clearError} className="arena-error">
+          <Alert variant="danger" dismissible={game !== null} onClose={clearError} className="arena-error">
             {error}
+            {!game && (
+              <Button variant="night" className="ms-3" onClick={retryLoad}>
+                Retry
+              </Button>
+            )}
           </Alert>
         )}
         {game ? (
@@ -81,6 +89,7 @@ function App() {
                 </div>
                 <Commitment
                   game={game}
+                  isMock={isMockGame}
                   verification={verification}
                   verifying={pending === 'verify'}
                   busy={busy}
@@ -99,7 +108,7 @@ function App() {
         )}
         <footer className="arena-footer">
           <span aria-hidden="true">✧</span>
-          <span>Midnight arena · Mock game session</span>
+          <span>Midnight arena · {isMockGame ? 'Mock game session' : 'API game session'}</span>
           <span aria-hidden="true">✧</span>
         </footer>
       </Container>

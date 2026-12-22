@@ -10,6 +10,7 @@ export function useGame() {
   const [verification, setVerification] = useState<Verification | null>(null)
   const [pending, setPending] = useState<PendingAction>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -25,7 +26,12 @@ export function useGame() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loadAttempt])
+
+  function retryLoad() {
+    setError(null)
+    setLoadAttempt((attempt) => attempt + 1)
+  }
 
   async function updateGame(
     action: Exclude<PendingAction, 'verify' | null>,
@@ -86,6 +92,7 @@ export function useGame() {
     verification,
     pending,
     error,
+    retryLoad,
     clearError: () => setError(null),
     selectMove,
     startGame,

@@ -13,11 +13,13 @@ export function ArenaHeader({
   onInventory,
   onNewGame,
   disabled,
+  rulesAvailable,
 }: {
   onRules: () => void
   onInventory: () => void
   onNewGame: () => void
   disabled: boolean
+  rulesAvailable: boolean
 }) {
   return (
     <header className="arena-header">
@@ -30,7 +32,12 @@ export function ArenaHeader({
         </h1>
       </div>
       <nav className="header-actions" aria-label="Game actions">
-        <Button variant="night" onClick={onRules} disabled={disabled}>
+        <Button
+          variant="night"
+          onClick={onRules}
+          disabled={disabled || !rulesAvailable}
+          title={rulesAvailable ? undefined : 'Rules are not available in the current API contract.'}
+        >
           Rules wheel
         </Button>
         <Button variant="night" onClick={onInventory} disabled={disabled}>
@@ -303,12 +310,14 @@ export function MovePicker({
 
 export function Commitment({
   game,
+  isMock,
   verification,
   verifying,
   busy,
   onVerify,
 }: {
   game: GameSnapshot
+  isMock: boolean
   verification: Verification | null
   verifying: boolean
   busy: boolean
@@ -318,7 +327,7 @@ export function Commitment({
     <section className="commitment-panel" aria-label="Round commitment">
       <div className="commitment-title">
         <span aria-hidden="true">✦</span> <span>Sealed commitment</span>
-        <small>Demo data</small>
+        {isMock && <small>Demo data</small>}
       </div>
       <dl className="commitment-values">
         <div>
@@ -338,9 +347,9 @@ export function Commitment({
       </dl>
       {game.reveal && (
         <div className="verification-row">
-          <Button variant="night" size="sm" disabled={busy} onClick={onVerify}>
+          <Button variant="night" size="sm" disabled={busy || !isMock} onClick={onVerify}>
             {verifying && <Spinner size="sm" animation="border" className="me-2" />}
-            {verifying ? 'Checking…' : 'Verify HMAC'}
+            {isMock ? (verifying ? 'Checking…' : 'Verify HMAC') : 'Verification unavailable'}
           </Button>
           <span
             className={`verification-result${verification ? ` verification-${verification}` : ''}`}
