@@ -288,11 +288,47 @@ export class HttpGameService implements GameService {
     })
   }
 
-  async verifyRound(_gameId: string): Promise<Verification> {
-    throw new Error('HMAC verification is not available in the current API contract.')
+  async verifyRound(gameId: string): Promise<Verification> {
+    const { game } = this.requireSession(gameId)
+    const reveal = game.reveal
+    if (!reveal) throw new Error('Break the seal before checking the commitment.')
+
+    if (!/^[0-9a-f]{64}$/.test(reveal.key) || reveal.commitment !== game.commitment) {
+      return 'invalid'
+    }
+    if (!globalThis.crypto?.subtle) {
+      throw new Error('HMAC verification requires HTTPS or localhost.')
+    }
+
+    const keyBytes = Uint8Array.from(reveal.key.match(/../g)!, (byte) => Number.parseInt(byte, 16))
+    const key = await crypto.subtle.importKey(
+      'raw',
+      keyBytes,
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    )
+    const signature = await crypto.subtle.sign(
+      'HMAC',
+      key,
+      new TextEncoder().encode(reveal.botMove.name),
+    )
+    const hmac = Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('')
+
+    return hmac === game.commitment ? 'honest' : 'invalid'
   }
 
-  async getRules(_gameId: string, _moveId: string): Promise<RuleEntry[]> {
-    throw new Error('The rules wheel is not available in the current API contract.')
+  async getRules(gameId: string, moveId: string): Promise<RuleEntry[]> {
+    const { game } = this.requireSession(gameId)
+    const selectedIndex = game.moves.findIndex((move) => move.id === moveId)
+    if (selectedIndex === -1) throw new Error('Choose a move from the inventory.')
+
+    const orderedMoves = [...game.moves.slice(selectedIndex), ...game.moves.slice(0, selectedIndex)]
+    const half = Math.floor(orderedMoves.length / 2)
+
+    return orderedMoves.map((move, index) => ({
+      move,
+      relation: index === 0 ? 'selected' : index <= half ? 'loses-to' : 'beats',
+    }))
   }
 }

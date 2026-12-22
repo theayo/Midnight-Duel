@@ -49,7 +49,6 @@ function App() {
           onInventory={() => setModal('inventory')}
           onNewGame={newGame}
           disabled={!game || busy}
-          rulesAvailable={isMockGame}
         />
         {error && (
           <Alert variant="danger" dismissible={game !== null} onClose={clearError} className="arena-error">

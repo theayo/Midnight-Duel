@@ -10,7 +10,7 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_GAME_SERVICE: ${VITE_GAME_SERVICE:-mock}
+        VITE_GAME_SERVICE: ${VITE_GAME_SERVICE:-http}
     depends_on:
       - backend
     ports:

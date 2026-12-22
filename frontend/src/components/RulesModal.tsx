@@ -66,7 +66,7 @@ export function RulesModal({
         </div>
       </Modal.Header>
       <Modal.Body>
-        <p className="modal-description">Select a move to see its illustrative relationships.</p>
+        <p className="modal-description">Select a move to see which moves it beats and which defeat it.</p>
         <div className="rules-legend" aria-label="Rules legend">
           <span>
             <i className="legend-dot relation-beats" /> You beat it

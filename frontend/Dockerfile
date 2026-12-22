@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-ARG VITE_GAME_SERVICE=mock
+ARG VITE_GAME_SERVICE=http
 RUN npm run build
 
 FROM nginx:stable-alpine AS runtime

@@ -13,13 +13,11 @@ export function ArenaHeader({
   onInventory,
   onNewGame,
   disabled,
-  rulesAvailable,
 }: {
   onRules: () => void
   onInventory: () => void
   onNewGame: () => void
   disabled: boolean
-  rulesAvailable: boolean
 }) {
   return (
     <header className="arena-header">
@@ -35,8 +33,7 @@ export function ArenaHeader({
         <Button
           variant="night"
           onClick={onRules}
-          disabled={disabled || !rulesAvailable}
-          title={rulesAvailable ? undefined : 'Rules are not available in the current API contract.'}
+          disabled={disabled}
         >
           Rules wheel
         </Button>
@@ -347,9 +344,9 @@ export function Commitment({
       </dl>
       {game.reveal && (
         <div className="verification-row">
-          <Button variant="night" size="sm" disabled={busy || !isMock} onClick={onVerify}>
+          <Button variant="night" size="sm" disabled={busy} onClick={onVerify}>
             {verifying && <Spinner size="sm" animation="border" className="me-2" />}
-            {isMock ? (verifying ? 'Checking…' : 'Verify HMAC') : 'Verification unavailable'}
+            {verifying ? 'Checking…' : 'Verify HMAC'}
           </Button>
           <span
             className={`verification-result${verification ? ` verification-${verification}` : ''}`}
