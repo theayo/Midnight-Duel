@@ -80,6 +80,23 @@ docker compose down
 
 Run `docker compose up --build -d` again after source changes to rebuild the images.
 
+## Run on Railway
+
+The Railway deployment uses the same Dockerfiles as local Compose, with two services in one project. Railway links them over its private network.
+
+- Public frontend: <https://frontend-production-3546a873.up.railway.app>
+- `backend` uses `backend/Dockerfile`, listens on port `8080`, and runs with `ASPNETCORE_ENVIRONMENT=Production`. It has a private domain only.
+- `frontend` uses `frontend/Dockerfile`, listens on port `80`, and has `BACKEND_URL=http://backend.railway.internal:8080`. Nginx resolves the backend address at runtime and proxies `/api` requests.
+
+Authenticate with `railway login` and link the existing `midnight-arena` project with `railway link` if necessary. From the repository root, redeploy the changed service using:
+
+```sh
+railway up ./backend --path-as-root --service backend
+railway up ./frontend --path-as-root --service frontend
+```
+
+The Railway Free plan allows the containers to sleep when idle, so the first request after inactivity may need time to start both services.
+
 ## Build and test
 
 Run from the repository root:
